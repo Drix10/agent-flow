@@ -47,4 +47,4 @@ Rules while you work: do not edit protected paths or the guard's wiring to get a
 | Wire | `hook install`, `codeowners`, `manifest sync`, `baseline accept` | Pre-commit gate, owner review on protected paths, a manifest that matches the files on disk, a risk baseline. |
 | Verify | `doctor`, `gates run`, `status` | Broken context references, gates that actually pass, and one screen of what protects the repo. |
 
-Details: [docs/QUICKSTART.md](docs/QUICKSTART.md) for the first run, [docs/ADOPTION.md](docs/ADOPTION.md) for adopting in layers and for what each file is.
+Every install option on one page: [INSTALL.md](INSTALL.md). Details: [docs/QUICKSTART.md](docs/QUICKSTART.md) for the first run, [docs/ADOPTION.md](docs/ADOPTION.md) for adopting in layers and for what each file is.

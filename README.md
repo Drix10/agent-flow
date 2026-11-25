@@ -14,7 +14,7 @@
 
 **One agent builds. A second reviews. A third tests. A guard keeps all three out of what they must never touch.**
 
-[Install](#install) · [What you come back to](#what-you-come-back-to) · [How it works](#how-it-works) · [Harnesses](docs/HARNESS-MATRIX.md) · [FAQ](#faq)
+[Install](#install) · [Full install guide](INSTALL.md) · [What you come back to](#what-you-come-back-to) · [How it works](#how-it-works) · [Harnesses](docs/HARNESS-MATRIX.md) · [FAQ](#faq)
 
 </div>
 
@@ -31,6 +31,8 @@ Then tell your agent *"use the agent-flow-bootstrap skill"*: it reads the repo a
 ```bash
 npx @drix10/agent-flow run "Add a --json flag so CI can parse the output"
 ```
+
+Prefer the short route for just the skills? `npx skills add Drix10/agent-flow` copies the six skills into your agents, but **not** the guard or the hook: use `install` when you want protection. One page with every option, per-tool flags, grants and uninstall: **[INSTALL.md](INSTALL.md)**.
 
 That's all of it. It runs in its own git worktree and stops with checked work and a draft pull request waiting for you. Works with Claude Code, Codex, Gemini CLI, Cursor, Copilot, Windsurf, Pi and anything that reads `AGENTS.md`: swap `claude` for `codex`, `gemini`, `cursor`, `copilot`, `windsurf` or `agents`. Node.js 20+, no runtime dependencies, no `package.json` needed in your repo.
 
@@ -84,7 +86,7 @@ One repository, one maintainer: an example, not a benchmark.
 npx @drix10/agent-flow scan
 ```
 
-A read-only X-ray of any repository: languages, test and lint commands, CI, secret suspects. Or take just the skills, with any agent, via [skills.sh](https://skills.sh) (they call the CLI through `npx`, so there is still nothing to set up):
+A read-only X-ray of any repository: languages, test and lint commands, CI, secret suspects. Or take just the skills, with any agent, via [skills.sh](https://skills.sh) (they call the CLI through `npx`, so there is nothing to set up; this installs the skills only, no guard or hook):
 
 ```bash
 npx skills add Drix10/agent-flow
@@ -112,7 +114,9 @@ Use `codex`, `gemini`, `cursor`, `copilot`, `windsurf` or `agents` instead of `c
 
 In repositories without `package.json`, `install` vendors the small runtime needed by local hooks into `.agent-flow-runtime/`. Commit that directory so the hooks work for other clones; Agent Flow adds no package files or dependencies to the project.
 
-To have your coding agent do the whole setup for you, give it the prompt in [SETUP.md](SETUP.md).
+To have your coding agent do the whole setup for you, give it the prompt in [SETUP.md](SETUP.md). Everything on one page: [INSTALL.md](INSTALL.md).
+
+**When the guard blocks something you wanted,** you widen it yourself, for a limited time, from your own terminal or with `!` inside the session (an agent that tries is refused): `agent-flow grant push-default --days 7` lets agents push to the default branch, `agent-flow pause --rule <name> --hours 2` switches one rule off, `agent-flow grants` shows what is active and `agent-flow revoke --all` ends it. `agent-flow env-check NAME` says whether a key is set without printing it. Pushing your own feature branch needs no grant.
 
 Bootstrap scans the code read-only and proposes `AGENTS.md`, `CONTEXT_MANIFEST.json` and related context files. It asks about protected paths and risk boundaries before writing. Review every proposal before accepting it.
 

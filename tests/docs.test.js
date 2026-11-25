@@ -18,7 +18,7 @@ function walk(dir, out = []) {
   }
   return out;
 }
-const DOCS = walk(ROOT).filter((p) => !/CHANGELOG\.md$/.test(p) && !relative(ROOT, p).startsWith("tests/"));
+const DOCS = walk(ROOT).filter((p) => !/CHANGELOG\.md$/.test(p) && !relative(ROOT, p).startsWith("tests/") && !/^docs[\\/]phase5[\\/](evidence[\\/]|PLAN\.md$)/.test(relative(ROOT, p)));  // the plan and its audit reports quote other programs' flags
 
 const src = readFileSync(BIN, "utf-8");
 const flags = new Set(["help", "version", ...[...src.matchAll(/(?:BOOL_FLAGS = new Set|VALUE_FLAGS = )\(?\[([^\]]*)\]/g)].flatMap((m) => [...m[1].matchAll(/"([\w-]+)"/g)].map((x) => x[1]))]);
@@ -52,7 +52,7 @@ test("every `agent-flow <command>` and --flag mentioned in the docs exists", () 
 });
 
 // Flags that appear on lines mentioning agent-flow but belong to another program (harness CLIs quoted in the docs).
-const ALLOWED_FOREIGN_FLAGS = new Set(["no-verify", "force-with-lease", "hard", "approval-mode", "ask-for-approval", "sandbox", "agent", "agents", "title", "output-schema", "add-dir", "tools", "approve", "no-install", "json-schema", "ref", "sparse"]);
+const ALLOWED_FOREIGN_FLAGS = new Set(["no-verify", "force-with-lease", "hard", "approval-mode", "ask-for-approval", "sandbox", "agent", "agents", "title", "output-schema", "add-dir", "tools", "approve", "no-install", "json-schema", "ref", "sparse", "global"]);
 
 test("backticked repo paths in the docs exist (illustrative ones are listed)", () => {
   const ILLUSTRATIVE = /^(src|app|lib|docs\/private|packages|services|tests?\/|\.agent-flow\/|\.worktrees\/|\.agent-state|AGENT_STATE|\.risk-baseline|CONTEXT_MANIFEST|\.env|node_modules|dist|build|coverage|\.claude\/settings|\.claude\/skills|\.claude\/agents|\.claude\/plugin|\.codex|\.gemini|\.agents|\.pi|\.git\/|\.github\/|CLAUDE\.md|AGENTS\.md|GEMINI\.md|CODEX\.md|MEMORY|~|\/|\.\/|\.\.\/)/;
