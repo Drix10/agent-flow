@@ -34,6 +34,9 @@ export function blockEntry(o: {
   const env = o.env ?? process.env;
   const override = [env.AGENT_FLOW_ALLOW_PROTECTED === "1" && "allow_protected", env.AGENT_FLOW_ALLOW_SECRET_READ === "1" && "allow_secret_read"].filter(Boolean);
   const cwd = o.cwd ? toPosix(relative(o.root, o.cwd)) : "";
+  // Why the agent said it was acting: the tool's own description field (Claude Code `Bash.description`), the only reliable source.
+  const input = ev.tool_input && typeof ev.tool_input === "object" ? (ev.tool_input as Record<string, unknown>) : {};
+  const why = typeof input.description === "string" && input.description.trim() ? redactText(input.description, 120) : undefined;
   return {
     event: "guard_block",
     harness: o.harness,
@@ -45,6 +48,7 @@ export function blockEntry(o: {
     target: auditTarget(ev.tool_input),
     rule: decision.rule,
     reason: redactText(decision.reason, 400),
+    ...(why ? { why } : {}),
     source: env.AGENT_FLOW_AUDIT_SOURCE || (env.NODE_TEST_CONTEXT ? "test" : "live"),
     ...(cwd && !cwd.startsWith("..") ? { cwd } : {}),
     ...(override.length ? { override } : {}),

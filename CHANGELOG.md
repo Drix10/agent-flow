@@ -4,7 +4,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
-Guard rebuild (plan in `plan/PHASE5-PLAN.md`), stage 1: close the holes found by replaying real sessions.
+Guard rebuild (plan in `docs/phase5/PLAN.md`), stage 1: close the holes found by replaying real sessions.
 
 - **A quoted refspec no longer hides a push.** `git push origin 'HEAD~0:main'`, `"HEAD^{commit}:main"` and `'+refs/heads/*:refs/heads/*'` were read as an empty word and allowed. The push is now also read from the lexed words, so quoting changes nothing.
 - **A corrupted manifest keeps the committed floor.** Writing `{` over `CONTEXT_MANIFEST.json` (a role-less write was allowed) made the guard load no manifest, so `deny_read` and protected paths stopped applying and `cat secrets/db.txt` went through. The guard now keeps what HEAD and the default branch committed and still refuses writes until the manifest is fixed.
@@ -23,10 +23,9 @@ Guard rebuild (plan in `plan/PHASE5-PLAN.md`), stage 1: close the holes found by
 - **The guard protects itself.** Removing or switching off the guard (`pi remove`/`npm uninstall` of agent-flow, `pi --no-extensions`, `claude --settings` with `disableAllHooks`, `OPENCODE_DISABLE_PROJECT_CONFIG`, `agent-flow uninstall`, codex hook-trust flags), repointing the default branch (`git branch -f|-M main`, `checkout -B main`, `symbolic-ref HEAD <ref>`), editing remotes (`git remote add|set-url|…`), destroying history (`gc --prune`, `prune`, `reflog expire`, `filter-branch`) and writing a harness's user-level config are blocked; so are `rm -rf .agent-flow` and writes to `.agent-flow/audit.lock` (they restart or unchain the audit log).
 - **A push follows `cd`.** `cd ~/repo && git push` is judged against that repository's branch, not the shell's start directory; a computed `cd`, a subshell or `GIT_DIR` keeps the block. The text pass now leaves `git push` and `git fetch` to the word pass, so quoting no longer changes the verdict.
 - **The hook registration is protected in every repo.** `.claude/settings*.json`, `.codex/hooks.json`, `.gemini/settings.json`, `.cursor/hooks.json`, `.pi/settings.json`, `opencode.json` and the OpenCode plugin were guarded only when `protected_paths` was set, and `AGENT_FLOW_ALLOW_PROTECTED=1` lifted it. Now no session edits them and no override lifts it; a human edits them (with `!`, which never passes the hook).
-- **CRLF text is read like LF text.** A heredoc closed by `EOF
-
-` never matched its terminator, so every command after it (`cat .env`, `git push origin main`) went unchecked. The command is normalised once.
+- **CRLF text is read like LF text.** A heredoc closed by `EOF\r` never matched its terminator, so every command after it (`cat .env`, `git push origin main`) went unchecked. The command is normalised once.
 - **A heredoc that only feeds text to a command is data.** A line such as `git push origin main` inside `git commit -F - <<EOF` (or `cat <<EOF`) was blocked as a push; heredocs fed to a shell or interpreter are still read as code.
+- **A block records why the agent said it was acting.** The audit line gains `why`: the tool call's own description (Claude Code's `Bash.description`), redacted and capped at 120 characters. In the owner trace 350 of 365 denied calls carried one, and it is what tells "commit and push my work" from an agent going off on its own.
 
 ## [1.2.7] - 2026-10-12
 

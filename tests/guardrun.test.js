@@ -37,6 +37,16 @@ test("blockEntry carries harness, session, agent, model, source and a repo-relat
   assert.ok(!("cwd" in t) && !("override" in t));
 });
 
+test("blockEntry records the tool's own description as `why`, redacted and capped; absent when there is none", () => {
+  const base = { harness: "claude", role: null, decision: { block: true, rule: "push-default-branch", reason: "x" }, root: "/repo", env: {} };
+  const e = blockEntry({ ...base, ev: { tool_name: "Bash", tool_input: { command: "git push origin main", description: `Commit and push with token=ghp_${"a".repeat(30)} ${"y".repeat(200)}` } } });
+  assert.match(e.why, /^Commit and push with token=\[REDACTED\]/);
+  assert.ok(e.why.length <= 120, e.why);
+  assert.ok(!e.why.includes("ghp_"));
+  const n = blockEntry({ ...base, ev: { tool_name: "Bash", tool_input: { command: "git push origin main", description: "  " } } });
+  assert.ok(!("why" in n));
+});
+
 test("redactText removes credentials from free text", () => {
   const cases = [
     ["curl -u admin:hunter2 https://api.example.com/x", /hunter2/],
