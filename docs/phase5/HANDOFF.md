@@ -5,9 +5,29 @@ Nothing here is released: `package.json` is still 1.2.7 and the changes sit unde
 
 ## Where it stands
 
-Stage 1 and Stage 2 of the plan are mostly built, test-first, on `main`. The full suite passed at the last run
-(`npm test`: 548 pass, 0 fail, 2 skipped; `npm run lint` clean). What is missing is the context layer (turn record and
-initiator), the harness adapters, the honest `status` tiers, the docs, the groundwork and the release gates.
+Stage 1 and Stage 2 of the plan are mostly built, test-first, on `main`. Baseline at 05a11ef (Dec 6): `npm run lint`
+clean, `npm test` 548 pass, 0 fail, 2 skipped (about 7 minutes on Windows); CI green on 3 OSes x Node 20/22. What is
+missing is the context layer (turn record and initiator), the harness adapters, the honest `status` tiers, the docs, the
+groundwork and the release gates.
+
+What `main` holds is a minor release, not a patch: hole fixes plus Stage 2 relaxations (merged-branch delete, role-less
+`gh pr merge`), new always-on blocks (credential stores, self-protection) and new commands. The three pure security
+fixes (b4c222d quoting/CRLF, ed60830 manifest floor, 0444875 git config) cherry-pick cleanly onto `release/1.2.7`
+(only `CHANGELOG.md` conflicts), so a 1.2.8 backport is the fast way to ship them; the owner chooses.
+
+### Measurement rules (for the groundwork bench)
+
+Report three numbers and never merge them: corpus agreement (`tests/redteam/corpus.json`, labels written by us, so it
+is conformance, not recall), owner-trace friction (denies on delegated work), and recall (only from the adversarial run
+in PLAN section 7). The bench fixture is a real temp git repo with a bare origin, a merged and an unmerged branch and
+env files, so 1.2.7 (which asks git directly) and `main` (stub `probe`) see the same facts. The rebuilt owner-trace
+replay must reproduce the 366-deny split in PLAN 2a on 1.2.7 before any before/after number is used. Of the 157
+`block` entries in the corpus, 65 name their rule; Groundwork 4 makes it mandatory.
+
+Arena audit (hypothesis-arena, the README's "five days" run): 154 `guard_block` lines, all role pipeline sessions:
+read-only-role 53, protected-path 35, worktree-confinement 30, secret-read 20 (18 recursive `grep`/`rg` over `.`
+that would have pulled `.env` into context, 2 `cat .e*`), bulk-git-protected 5, role-escalation 3, push-default 2,
+role-tool 2, and one each of no-verify, explicit-refspec, agent-config, tamper-proof.
 
 | Plan step | State | Notes |
 |---|---|---|

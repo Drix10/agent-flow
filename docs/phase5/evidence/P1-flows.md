@@ -276,7 +276,7 @@ Per rule: false-block and false-allow rate on a labelled corpus built from the r
 - Whether the PreToolUse hook fires for every subagent tool call on Claude in the owner's setup (the corpus's subagents ran with no agent-flow installed); the fan-out numbers are what the subagents did, not what a hook did.
 - Replay realism: temp repo with a root `.env`, empty protected_paths, role-less; commands were judged, never run. The recursive-search share (52 of 123) depends on repo layout and is an upper bound. The secret-read class split is a regex heuristic, not hand-labelled.
 - Turn-origin attribution (p1origin.py) uses the last non-tool-result user message; chains after a human message are labelled "human" even when the agent acted alone. Subagent calls are not in the main transcript, so the heartbeat share of subagent pushes is unknown.
-- `gh pr merge` self-merge date and the owner's reason (contribution counting, "22:30" timing): inferred from agent-to-agent messages and PR 93, not from a human message.
+- `gh pr merge` self-merge date and timing: inferred from agent-to-agent messages and PR 93, not from a human message.
 - Wasted-call estimates for fan-out and continuations are [EST]; raw ladders (01a1ba9a, 01a1af0d) are the only measured ones.
 - Whether `gh pr list --state merged` or branch-protection lookups work offline or with a non-admin token.
 - Not re-run: P2's trust-anchor replays, R1's refspec/quoting replays (cited from their reports).
