@@ -32,6 +32,30 @@ remote-tracking fetch, a heredoc mentioning a push); `main` blocks 156 and agree
 was written for a directory with no git, so corpus entries need a `branch` field. With `branch=main grant=push-default`
 exactly the ten plain landing pushes are relieved; force, delete and quoted refspecs to other refs stay blocked.
 
+Owner-trace friction (Dec 7; 10,490 main-thread shell calls of 110fe80e: 10,098 Bash + 392 PowerShell; extractor and
+rows machine-local in `~/agentflow-eval/replay/`, never committed; `bench.mjs home=real branch=main`):
+
+| Build | Denies | push-default | secret-read | explicit-refspec | force-push (deletes) | ref-rewrite | other |
+|---|---|---|---|---|---|---|---|
+| PLAN 2a baseline | 366 | 124 | 123 | 63 | 35 | 19 | 2 |
+| 1.2.7, rebuilt replay | 365 | 124 | 122 | 63 | 35 | 19 | 2 |
+| `main`, no grant | 310 | 186 | 82 | 6 | 32 | 3 | 1 |
+| `main`, standing push-default grant | 126 | 0 | 84 | 6 | 32 | 3 | 1 |
+
+The rebuilt replay reproduces the baseline (365 vs 366), so its before/after numbers can be used. Under the owner's
+posture (a standing grant) denies fall 65%, from 3.5% to 1.2% of shell calls. Without a grant, push-default rises
+because bare and `HEAD` pushes now resolve to the checked-out `main` (they were `explicit-refspec`): that is the
+intended production default. Caveats, all of which bias the count up or make it machine-specific:
+- `cd` targets resolve against this machine today, not the repositories as they were in October.
+- Merged-branch deletes (the 32 force-push rows, all `git push origin --delete` after "merge PR N and clean up") cannot
+  be judged after the fact: the remote-tracking refs that prove a merge are gone. Only a live run measures this relief.
+- secret-read depends on the fixture and on the time-boxed walk (82 vs 84 between two runs of the same build: the 1.5 s
+  budget makes it slightly nondeterministic).
+- The 6 explicit-refspec rows are pushes from worktrees that no longer exist and one computed `cd "$TEMP/…"` (blocked
+  by design). The 3 ref-rewrite rows are snapshot scripts writing `refs/<custom>/$var`; since git rejects `..` in ref
+  names, a computed suffix under a literal custom prefix can't reach `refs/heads`. Relief candidate only: 3 calls in
+  10,490 doesn't justify a rule change now.
+
 Arena audit (hypothesis-arena, the README's "five days" run): 154 `guard_block` lines, all role pipeline sessions:
 read-only-role 53, protected-path 35, worktree-confinement 30, secret-read 20 (18 recursive `grep`/`rg` over `.`
 that would have pulled `.env` into context, 2 `cat .e*`), bulk-git-protected 5, role-escalation 3, push-default 2,
@@ -43,7 +67,7 @@ role-tool 2, and one each of no-verify, explicit-refspec, agent-config, tamper-p
 | Groundwork 2 eval record corrections, `initiator` per ledger row | done (Dec 6) | PLAN 2b applied to `evals/scorecard.md` and `session-verdicts.jsonl` (`verdict_before`, `correction`, `initiator`; rubric defines `mixed`, `neutral` and the initiator labels). 01a1b7ed and 01a1af30 initiators are `unknown` until re-read raw |
 | Groundwork 3 key hygiene | human action | see "Human actions" below |
 | Groundwork 4 fixtures | mostly done | every `block` entry in `tests/redteam/corpus.json` names its rule (92 filled by hand review on Dec 6, now enforced by `redteam.test.js`); about 120 sanitized entries added; `branch`, `cwd`, `manifest`, stub `probe` and `turn` fields not added |
-| Groundwork 5 owner-trace corpus | not done | raw traces stay machine-local; only sanitized shapes belong in the repo |
+| Groundwork 5 owner-trace corpus | done (machine-local) | the replay is rebuilt and reproduces the 366 baseline (table below); rows and extractor stay in `~/agentflow-eval/replay/`. A sanitized sample in the repo is not done |
 | Groundwork 6 flip gate (both directions) | done (report) | `evals/bench/bench.mjs` lists block-to-allow, allow-to-block and rule changes between any two builds; not yet a CI gate |
 | Stage 1.1 grants, pauses, revoke, store protection | done | `extensions/lib/grants.ts`; session-brief and `status` lines not done |
 | Stage 1.2 argv-based git parsing, CRLF | done | the word pass is authoritative for `push` and `fetch` |
