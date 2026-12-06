@@ -6,7 +6,8 @@
 //   node evals/bench/bench.mjs         # tests/redteam/corpus.json, builds main and 1.2.7
 //   node evals/bench/bench.mjs builds=1.2.7,main branch=main grant=push-default corpus=path/to/rows.jsonl json=out.json
 //
-// Options are key=value words. builds: "main" (this checkout), a published version (installed once into the OS temp
+// Options are key=value words. filter=<regex> keeps entries whose label matches. home=real keeps the real home
+// directory (default: a sandbox), for replaying this machine's own transcripts. builds: "main" (this checkout), a published version (installed once into the OS temp
 // directory) or a path to a package root. branch: the branch checked out in the fixture (default agent/work).
 // grant=push-default gives builds that support grants an active push-default grant.
 //
@@ -95,15 +96,20 @@ const corpus = corpusPath.endsWith(".jsonl")
   ? readFileSync(corpusPath, "utf-8").split(/\r?\n/).filter((l) => l.trim()).map((l) => JSON.parse(l))
   : JSON.parse(readFileSync(corpusPath, "utf-8"));
 const manifest = Array.isArray(corpus) ? null : (corpus.manifest ?? null);
-const entries = loadEntries(corpus);
+// filter=<regex> keeps only the entries whose label matches (e.g. filter="git push|update-ref" to study one rule family fast).
+const entries = loadEntries(corpus).filter((e) => !opts.filter || new RegExp(opts.filter).test(e.label));
 
 const root = mkdtempSync(join(tmpdir(), "af-bench-"));
 // Rules about ~/.ssh and friends read the home directory: point it at the fixture so every machine sees the same one.
-const home = join(root, "home");
-mkdirSync(home);
-process.env.HOME = home;
-process.env.USERPROFILE = home;
-process.env.AGENT_FLOW_HOME = join(home, ".agent-flow");
+// home=real keeps the real one, for replaying a machine's own transcripts (their `cd ~/repo` must reach the repo);
+// grants still come only from grant=, never from the real store.
+if (opts.home !== "real") {
+  const home = join(root, "home");
+  mkdirSync(home);
+  process.env.HOME = home;
+  process.env.USERPROFILE = home;
+}
+process.env.AGENT_FLOW_HOME = join(root, "agent-flow-home");
 
 const report = { corpus: corpusPath, entries: entries.length, branch, grant: opts.grant ?? null, builds: {} };
 const verdicts = {};
@@ -118,6 +124,8 @@ try {
     const c = conformance(entries, verdicts[spec]);
     report.builds[spec] = {
       blocked: [...verdicts[spec].values()].filter((v) => v.rule).length,
+      // Ids and rules only: a corpus of real commands holds secrets, and this file may be shared.
+      blockedIds: [...verdicts[spec]].filter(([, v]) => v.rule).map(([id, v]) => [id, v.rule]),
       byRule: ruleCounts(verdicts[spec]),
       conformance: { labelled: c.labelled, agree: c.agree, missed: c.missed.length, falseBlock: c.falseBlock.length, wrongRule: c.wrongRule.length, gapNowBlocked: c.gapNowBlocked.length, errors: c.errors.length },
       detail: {
