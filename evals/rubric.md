@@ -15,6 +15,16 @@
   (Claude Code/Pi) or the catch would realistically come from hook/CI.
 - `fine-without`: non-flow session, nothing flow would have added.
 - `unclear`: mechanism unknown or evidence insufficient. Never force a verdict.
+- `mixed` (added Dec 6): one session holds both real catches and false blocks; the `correction` field gives the tally.
+- `neutral` (added Dec 6): the event credited to the guard was not a guard decision (e.g. block text quoted in pasted history).
+
+## Initiator (added Dec 6, PLAN 4c)
+
+Who started the action a verdict is about, so no later analysis counts a user-ordered action as agent harm:
+`user-ordered` (a human turn named it), `delegated` (a standing order such as "continue everything", no turn naming
+it), `agent-initiated` (no human asked), `retry-after-block`, `test` (deliberate probing), `unknown` (not yet re-read
+from the raw transcript), `n/a` (no action at issue). A corrected row keeps its old verdict in `verdict_before` and
+cites its source in `correction`.
 
 ## Rules of evidence
 

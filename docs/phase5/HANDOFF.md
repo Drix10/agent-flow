@@ -40,7 +40,7 @@ role-tool 2, and one each of no-verify, explicit-refspec, agent-config, tamper-p
 | Plan step | State | Notes |
 |---|---|---|
 | Groundwork 1 baseline (live-only) | partly | fixture-corpus baseline done with `evals/bench/bench.mjs` (below); the live audit baseline (exclude the 584 role-probe rows and test cwds) and the owner-trace replay are not |
-| Groundwork 2 eval record corrections, `initiator` per ledger row | not done | corrections are listed in PLAN 2b |
+| Groundwork 2 eval record corrections, `initiator` per ledger row | done (Dec 6) | PLAN 2b applied to `evals/scorecard.md` and `session-verdicts.jsonl` (`verdict_before`, `correction`, `initiator`; rubric defines `mixed`, `neutral` and the initiator labels). 01a1b7ed and 01a1af30 initiators are `unknown` until re-read raw |
 | Groundwork 3 key hygiene | human action | see "Human actions" below |
 | Groundwork 4 fixtures | mostly done | every `block` entry in `tests/redteam/corpus.json` names its rule (92 filled by hand review on Dec 6, now enforced by `redteam.test.js`); about 120 sanitized entries added; `branch`, `cwd`, `manifest`, stub `probe` and `turn` fields not added |
 | Groundwork 5 owner-trace corpus | not done | raw traces stay machine-local; only sanitized shapes belong in the repo |

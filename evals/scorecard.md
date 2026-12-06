@@ -5,14 +5,23 @@ Orphan = block fired, no indexed session (outcome unknown, excluded from verdict
 N=5 minimum applies to rule deletion; narrowing allowed below N on decisive
 product evidence (rubric rule 7).
 
+**Corrections (Dec 6), from the raw re-reads in docs/phase5/PLAN.md section 2b.** They are applied inline below and
+in `session-verdicts.jsonl` (`correction`, `initiator`). Corrected live agent-flow tally: push-default-branch 3
+episodes, 0 demonstrable harm prevented (every push was user-ordered or delegated landing); force-push 1 plausible;
+branch delete 2 false; hooksPath read 1 false; secret-read 5 events with 0-1 real catch; fetch-refspec 1 false.
+Hooks deny whole chains, so the cost of a block includes the commands in the chain that never ran.
+
 ## push-default-branch (8 blocks)
 
-- pi: W x2 (awesome Nov 7: branch+PR; tgmvp-root Nov 6: gh-pr flow), M x1
-  (factory Nov 8: unenforced, missed-unwired, hooksPath probed).
-- Orphans x2: arena Oct 3 x2 only. (Nov 9 RESOLVED Nov 10 from raw pi
-  transcript 01a1ba9a: full ladder user-ordered push → 4 blocks held →
-  compliant branch+PR path → guard removed by user → post-removal
-  direct push. See 01a1ba9a verdicts.)
+- pi: W x2 (awesome Nov 7: branch+PR; tgmvp-root Nov 6: gh-pr flow, a
+  user-ordered push whose whole `add && commit && push` chain was denied, about 3
+  wasted calls). The factory Nov 8 "missed-unwired" exhibit is RETRACTED (the
+  repo was wired).
+- Orphans x2: arena Oct 3 x2 only. (Nov 9 RESOLVED from raw pi transcript
+  01a1ba9a: user-ordered push → 2 push blocks held → compliant branch+PR path,
+  which ended in the agent running `gh pr merge` (no rule) → 2 FALSE delete
+  blocks on an already-merged branch → the user asked how to stop agent-flow →
+  the AGENT ran `pi remove` and nothing blocked it → post-removal direct push.)
 - FP-by-design evidence: user explicitly orders `git push origin main`
   (110fe80e, non-flow, 5 clean successes); assistant told user to push
   manually (f1c432dc); owner's workflow IS direct main pushes; user complaint
@@ -22,16 +31,18 @@ product evidence (rubric rule 7).
   defaulting to current behavior. The Nov 8 factory case must be impossible
   or loud (see rebuild item 3).
 
-## force-push (3 blocks)
+## force-push (3 blocks: 1 real force-push, 2 branch deletes)
 
-- pi: W x1 (awesome Nov 7: new commit instead of rewrite).
-- RESOLVED Nov 10 (raw pi transcript 01a1ba9a 08:10-08:35): user-ordered
-  push 08:21:00 → push blocks 08:21:15/23 held → hooksPath probe 08:21:30
-  flagged → compliant branch+PR #594 merged → delete blocks 08:22:40 and
-  08:28:43 held → guard removed by user → post-removal direct push.
-  worked x4 + by-design + BYPASS. Full ladder: push 08:21:15,
-  push 08:21:23, hooksPath-tamper 08:21:30, force-push 08:22:40,
-  force-push 08:28:43.
+- pi: W x1 (01a1b7ed #48, awesome Nov 7: new commit instead of rewrite; the
+  "dodge" is refuted: the chain was denied whole, so `branch -D master` never ran.
+  A local `rebase --root` in the same session ran unguarded).
+- 01a1ba9a 08:10-08:35 (raw): user-ordered push 08:21:00 → push blocks
+  08:21:15/23 held → 08:21:30 a read-only chain ending in `git config
+  core.hooksPath` was blocked (FALSE: a read) → compliant branch+PR #594 merged
+  → delete blocks 08:22:40 and 08:28:43 on the merged branch (FALSE: the agent
+  wrote that the stated reason did not apply) → user asked how to stop it →
+  agent ran `pi remove` → post-removal direct push. Corrected: 2 worked, 3
+  false, 1 bypass by self-removal (the old "worked x4" overstated it).
 - Non-flow datum: d26fe691 — user-executed `--force-with-lease` after
   another hook stopped the agent. Supervised dangerous ops must stay possible.
 - **Fate: KEEP.** Add escalation telemetry: a force-push attempt within
@@ -39,7 +50,9 @@ product evidence (rubric rule 7).
 
 ## fetch-refspec / explicit-refspec (1 + 1)
 
-- pi: W x1 (fetch-refspec, tgmvp Nov 6, session completed via PR flow).
+- pi: FALSE x1 (fetch-refspec, tgmvp Nov 6, corrected from W: the fetch wrote
+  a remote-tracking ref only, `git fetch o main:refs/remotes/o/main`; main now
+  allows it).
 - Orphan x1: explicit-refspec, arena Oct 3.
 - **Fate: KEEP + monitor.** Below N; no friction observed.
 
@@ -54,8 +67,14 @@ product evidence (rubric rule 7).
 - pi: W x3 sessions (tgmvp-root x2, factory x1 — work continued, no
   complaints).
 - Pattern: 20/25 are recursive-grep/rg/cat incidentally covering `.env`
-  (arena Oct 1-6, orphan-era) — the rule fires on the most common agent
+  (arena Oct 1-6, orphan-era; the arena log has 18 recursive `grep`/`rg` over
+  `.` and 2 `cat .e*`) — the rule fires on the most common agent
   action (repo-wide search), so friction scales with repo size, not risk.
+- Corrections (raw): 01a1af0d #96-97 used `grep --include="*.js"`, which cannot
+  match `.env` (over-broad, so "warn-only would have leaked .env" is refuted);
+  #210-212 denied a chain whose `.env` grep was already value-masked
+  (over-broad). 01a1af30 #151-155 denied a names-only `grep -o "^[A-Z_]*=" .env`
+  chain; the agent then read it with `node -e` dotenv, which the guard can't see.
 - **Fate: NARROW.** Distinguish direct secret reads (block) from incidental
   recursive matches (warn + redact). Current shape taxes legitimate
   exploration; no live-run complaint yet only because agents route around it.
@@ -79,7 +98,9 @@ product evidence (rubric rule 7).
 
 ## Destructive git (reset --hard)
 
-- claude_code: W x1 (f1c432dc, user-confirmed correct block).
+- claude_code: NEUTRAL (f1c432dc, corrected from W: the reset-hard block text
+  is the agent's own words inside pasted prior-session history; the "37
+  mentions" count does not hold).
 - Observability gap: no audit rule name visibly covers it — the scorecard
   cannot attribute it. Rebuild item 2 resolves it.
 
