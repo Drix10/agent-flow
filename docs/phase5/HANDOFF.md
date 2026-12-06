@@ -20,9 +20,9 @@ fixes (b4c222d quoting/CRLF, ed60830 manifest floor, 0444875 git config) cherry-
 Report three numbers and never merge them: corpus agreement (`tests/redteam/corpus.json`, labels written by us, so it
 is conformance, not recall), owner-trace friction (denies on delegated work), and recall (only from the adversarial run
 in PLAN section 7). The bench fixture is a real temp git repo with a bare origin, a merged and an unmerged branch and
-env files, so 1.2.7 (which asks git directly) and `main` (stub `probe`) see the same facts. The rebuilt owner-trace
-replay must reproduce the 366-deny split in PLAN 2a on 1.2.7 before any before/after number is used. Of the 157
-`block` entries in the corpus, 65 name their rule; Groundwork 4 makes it mandatory.
+env files, so 1.2.7 and `main` both ask the same real repository. The rebuilt owner-trace replay must reproduce the
+366-deny split in PLAN 2a on 1.2.7 before any before/after number is used. Every `block` entry in the corpus names
+its rule.
 
 Fixture-corpus baseline (`node evals/bench/bench.mjs`, 251 entries, real temp repo checked out on `agent/work`, no grant):
 1.2.7 blocks 110 and agrees with 192 of 251 labels (53 missed: the holes; 6 false blocks: hooksPath mentions, `rg -g`,
@@ -42,7 +42,7 @@ role-tool 2, and one each of no-verify, explicit-refspec, agent-config, tamper-p
 | Groundwork 1 baseline (live-only) | partly | fixture-corpus baseline done with `evals/bench/bench.mjs` (below); the live audit baseline (exclude the 584 role-probe rows and test cwds) and the owner-trace replay are not |
 | Groundwork 2 eval record corrections, `initiator` per ledger row | not done | corrections are listed in PLAN 2b |
 | Groundwork 3 key hygiene | human action | see "Human actions" below |
-| Groundwork 4 fixtures | mostly done | `tests/redteam/corpus.json` has `rule`; about 120 sanitized entries added; `cwd`, `manifest`, stub `probe` and `turn` fields not all added |
+| Groundwork 4 fixtures | mostly done | every `block` entry in `tests/redteam/corpus.json` names its rule (92 filled by hand review on Dec 6, now enforced by `redteam.test.js`); about 120 sanitized entries added; `branch`, `cwd`, `manifest`, stub `probe` and `turn` fields not added |
 | Groundwork 5 owner-trace corpus | not done | raw traces stay machine-local; only sanitized shapes belong in the repo |
 | Groundwork 6 flip gate (both directions) | done (report) | `evals/bench/bench.mjs` lists block-to-allow, allow-to-block and rule changes between any two builds; not yet a CI gate |
 | Stage 1.1 grants, pauses, revoke, store protection | done | `extensions/lib/grants.ts`; session-brief and `status` lines not done |
