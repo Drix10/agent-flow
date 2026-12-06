@@ -26,6 +26,7 @@ Guard rebuild (plan in `docs/phase5/PLAN.md`), stage 1: close the holes found by
 - **CRLF text is read like LF text.** A heredoc closed by `EOF\r` never matched its terminator, so every command after it (`cat .env`, `git push origin main`) went unchecked. The command is normalised once.
 - **A heredoc that only feeds text to a command is data.** A line such as `git push origin main` inside `git commit -F - <<EOF` (or `cat <<EOF`) was blocked as a push; heredocs fed to a shell or interpreter are still read as code.
 - **A block records why the agent said it was acting.** The audit line gains `why`: the tool call's own description (Claude Code's `Bash.description`), redacted and capped at 120 characters. In the owner trace 350 of 365 denied calls carried one, and it is what tells "commit and push my work" from an agent going off on its own.
+- **A block records who was there and who asked.** On Claude Code the audit line gains `initiator` (`ask-named`: a person's turn in the last ten minutes names the act; `delegated`: it doesn't; `unattended`: no person for over ten minutes; `unknown`), `attended` and `turn_at`, read after the decision from the tail of the session transcript. Scheduled wake-ups, sub-agent hand-backs and task notifications don't count as a person. This is context only: it never changes a verdict (a person asking for a push to main is still blocked), and no prompt text is written anywhere. Other harnesses log no turn fields yet.
 
 ## [1.2.7] - 2026-10-12
 

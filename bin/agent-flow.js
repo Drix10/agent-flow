@@ -1450,7 +1450,9 @@ async function cmdGuard(args) {
     if (!decision) return 0;
     try {
       const run = await lib("guardrun");
-      state.appendAudit(rt, run.blockEntry({ harness: run.harnessOf(ev, args.harness), ev, role, decision, root: rt, cwd }));
+      // Read after the decision, never before: who asked is context for the audit, not an input to the verdict.
+      const turn = (await lib("turns")).turnContext(ev.transcript_path, decision.rule);
+      state.appendAudit(rt, run.blockEntry({ harness: run.harnessOf(ev, args.harness), ev, role, decision, root: rt, cwd, turn }));
     } catch {
       /* the block matters more than the log line */
     }

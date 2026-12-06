@@ -6,6 +6,7 @@
 import { relative } from "node:path";
 import { toPosix } from "./fsutil.js";
 import { auditTarget, redactText, type GuardDecision } from "./guard.js";
+import type { TurnContext } from "./turns.js";
 
 /** Which harness sent a hook event, from what the event itself carries. Unknown stays "unknown": a wrong label would mislead more than none. */
 export function harnessOf(ev: Record<string, unknown>, flag?: unknown): string {
@@ -29,6 +30,8 @@ export function blockEntry(o: {
   root: string;
   cwd?: string;
   env?: NodeJS.ProcessEnv;
+  /** Who was there and who asked (lib/turns.ts), computed after the decision; labels only, never prompt text. */
+  turn?: TurnContext;
 }): Record<string, unknown> {
   const { ev, decision } = o;
   const env = o.env ?? process.env;
@@ -49,6 +52,7 @@ export function blockEntry(o: {
     rule: decision.rule,
     reason: redactText(decision.reason, 400),
     ...(why ? { why } : {}),
+    ...(o.turn ? { initiator: o.turn.initiator, attended: o.turn.attended, ...(o.turn.turn_at ? { turn_at: o.turn.turn_at } : {}) } : {}),
     source: env.AGENT_FLOW_AUDIT_SOURCE || (env.NODE_TEST_CONTEXT ? "test" : "live"),
     ...(cwd && !cwd.startsWith("..") ? { cwd } : {}),
     ...(override.length ? { override } : {}),

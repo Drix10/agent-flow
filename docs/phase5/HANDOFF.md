@@ -49,7 +49,7 @@ role-tool 2, and one each of no-verify, explicit-refspec, agent-config, tamper-p
 | Stage 1.2 argv-based git parsing, CRLF | done | the word pass is authoritative for `push` and `fetch` |
 | Stage 1.3 manifest floor on parse error | done | `committedFloor` in `manifest.ts` |
 | Stage 1.4 guard-run core and audit | done | `guardrun.ts`; harness inferred or `--harness`; `source`; Pi blocks logged |
-| Stage 1.5 turn record and initiator context | **not built** | design in PLAN 4c; never changes a decision |
+| Stage 1.5 turn record and initiator context | partly (Dec 6) | `why`, `initiator`, `attended`, `turn_at` on Claude Code audit lines (`lib/turns.ts`). Changed from PLAN 4c: no prompt hook or ring store. A live probe (Claude Code 2.1.332) showed the turn's `turnOrigin` is not yet written when UserPromptSubmit fires, but is in the transcript by the time a tool call is denied, so the guard reads the transcript tail after the decision. This avoids a hook on every prompt and a store of prompt text. Not done: Pi (`input` events), Codex and Gemini transcript formats (they log no turn fields), the ledger `initiator` column from live audits, and the uses in 4c (deny wording with the grant line, needs-me dedupe) |
 | Stage 1.6 git config semantics | done | |
 | Stage 1.7 secret-read search | done | time-boxed walk; walk time on real repos not measured |
 | Stage 1.8 remote-tracking fetch | done | |
